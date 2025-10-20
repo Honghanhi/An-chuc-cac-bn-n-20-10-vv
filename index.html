@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thư 20/10 Đặc Biệt</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+        }
+
+        /* ========== ENVELOPE SECTION ========== */
+        .envelope-section {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 100;
+        }
+
+        .envelope-section.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, -50%) scale(0.3);
+        }
+
+        /* Envelope Container */
+        .envelope {
+            position: relative;
+            width: 480px;
+            height: 320px;
+            cursor: pointer;
+            perspective: 1200px;
+            transition: all 0.3s ease;
+        }
+
+        /* Envelope Image */
+        .envelope-image {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            transition: all 0.3s ease;
+            transform-style: preserve-3d;
+        }
+
+        .envelope:hover .envelope-image {
+            filter: brightness(1.08) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.2));
+            transform: translateY(-8px);
+        }
+
+        /* Flap overlay for animation */
+        .flap-overlay {
+            position: absolute;
+            width: 100%;
+            height: 55%;
+            top: 0;
+            left: 0;
+            z-index: 10;
+            cursor: pointer;
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            transform-origin: top center;
+            transform-style: preserve-3d;
+            background: transparent;
+        }
+
+        .envelope.opened .flap-overlay {
+            transform: rotateX(-160deg) translateZ(3px);
+        }
+
+        /* Heart decoration */
+        .heart-container {
+            position: absolute;
+            top: 48%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 8;
+            pointer-events: none;
+        }
+
+        .heart-center {
+            font-size: 60px;
+            animation: heartPulse 1.5s ease-in-out infinite;
+            filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.15));
+            text-shadow: 
+                0 2px 4px rgba(0, 0, 0, 0.1),
+                0 -1px 3px rgba(255, 255, 255, 0.3);
+        }
+
+        /* Envelope text decoration */
+        .envelope-text {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9;
+            pointer-events: none;
+            text-align: center;
+        }
+
+        .envelope-text h2 {
+            color: #be185d;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-shadow: 
+                0 2px 4px rgba(255, 255, 255, 0.9),
+                0 1px 2px rgba(0, 0, 0, 0.2);
+            margin: 0;
+            padding: 8px 20px;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 8px;
+            backdrop-filter: blur(5px);
+        }
+
+        @keyframes heartPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        .envelope:hover .heart-center {
+            animation: heartBeat 0.6s ease-in-out;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.25); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.2); }
+        }
+
+        /* ========== LETTER PAPER SECTION ========== */
+        .paper-section {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%) scale(0.6) rotateX(90deg);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            perspective: 1200px;
+            z-index: 50;
+        }
+
+        .paper-section.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate(-50%, -50%) scale(1) rotateX(0deg);
+        }
+
+        .paper-wrapper {
+            position: relative;
+            width: 680px;
+            background: linear-gradient(135deg, #fffef5 0%, #fefce8 100%);
+            border-radius: 12px;
+            box-shadow: 
+                0 30px 80px rgba(0, 0, 0, 0.25),
+                0 0 0 3px #d67b7b,
+                inset 0 1px 3px rgba(255, 255, 255, 0.5);
+            overflow: hidden;
+        }
+
+        .paper-header {
+            position: relative;
+            text-align: center;
+            padding: 45px 30px 25px;
+            border-bottom: 3px dashed #d67b7b;
+            background: linear-gradient(135deg, rgba(245, 213, 213, 0.1) 0%, rgba(248, 217, 217, 0.1) 100%);
+        }
+
+        .paper-header h1 {
+            color: #be185d;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+        }
+
+        .paper-heart-icon {
+            display: inline-block;
+            font-size: 28px;
+            margin-left: 8px;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .paper-content {
+            padding: 40px 45px;
+            max-height: 65vh;
+            overflow-y: auto;
+            font-size: 16px;
+            line-height: 2;
+            color: #831843;
+        }
+
+        .paper-content p {
+            margin-bottom: 20px;
+            font-weight: 500;
+            text-align: justify;
+            text-indent: 2em;
+        }
+
+        .paper-content p:first-child {
+            text-align: center;
+            text-indent: 0;
+            font-style: italic;
+            font-size: 17px;
+            margin-bottom: 30px;
+            color: #d81b60;
+        }
+
+        .highlight {
+            display: block;
+            text-align: center;
+            font-size: 19px;
+            font-weight: 700;
+            color: #ec4899;
+            margin: 35px 0;
+            letter-spacing: 0.8px;
+            text-indent: 0;
+        }
+
+        .flower {
+            display: inline-block;
+            margin: 0 8px;
+            animation: bloom 2s ease-in-out infinite;
+        }
+
+        @keyframes bloom {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.15) rotate(10deg); }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            background: rgba(214, 123, 123, 0.15);
+            border: 2px solid #d67b7b;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 24px;
+            color: #d81b60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 10;
+            font-weight: bold;
+        }
+
+        .close-btn:hover {
+            background: rgba(214, 123, 123, 0.3);
+            transform: rotate(90deg) scale(1.15);
+        }
+
+        /* Scroll styling */
+        .paper-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .paper-content::-webkit-scrollbar-track {
+            background: rgba(214, 123, 123, 0.1);
+            border-radius: 10px;
+        }
+
+        .paper-content::-webkit-scrollbar-thumb {
+            background: #d67b7b;
+            border-radius: 10px;
+        }
+
+        .paper-content::-webkit-scrollbar-thumb:hover {
+            background: #d81b60;
+        }
+
+        /* Background Decorations */
+        .bg-decoration {
+            position: fixed;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .star {
+            font-size: 22px;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .star-1 { top: 15%; left: 10%; animation-delay: 0s; }
+        .star-2 { top: 20%; right: 15%; animation-delay: 0.5s; }
+        .star-3 { bottom: 20%; left: 15%; animation-delay: 1s; }
+        .star-4 { bottom: 25%; right: 12%; animation-delay: 1.5s; }
+
+        /* Image upload styling */
+        .upload-hint {
+            position: absolute;
+            top: 135px;
+            left: 10px;
+            font-size: 12px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .envelope-section:hover .upload-hint {
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .envelope {
+                width: 380px;
+                height: 250px;
+            }
+
+            .heart-center {
+                font-size: 40px;
+            }
+
+            .envelope-text h2 {
+                font-size: 14px;
+                padding: 6px 12px;
+                letter-spacing: 0.8px;
+            }
+
+            .paper-wrapper {
+                width: 90vw;
+                max-width: 580px;
+            }
+
+            .paper-header h1 {
+                font-size: 22px;
+            }
+
+            .paper-content {
+                padding: 30px 30px;
+                font-size: 14px;
+                line-height: 1.8;
+            }
+
+            .close-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Background Decorations -->
+        <div class="bg-decoration star star-1">✨</div>
+        <div class="bg-decoration star star-2">✨</div>
+        <div class="bg-decoration star star-3">✨</div>
+        <div class="bg-decoration star star-4">✨</div>
+
+        <!-- Envelope Section -->
+        <div class="envelope-section" id="envelopeSection">
+            <div class="envelope" id="envelope">
+                <div class="envelope-image" id="envelopeImage"></div>
+                <div class="upload-hint">👆 Click để mở thư</div>
+                <div class="flap-overlay" id="flapOverlay"></div>
+                <div class="heart-container">
+                    <div class="heart-center">💖</div>
+                </div>
+                <div class="envelope-text">
+                    <h2>Dành Tặng Cho Tất Cả Cô Gái Xinh Đẹp Nhất</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Letter Paper Section -->
+        <div class="paper-section" id="paperSection">
+            <div class="paper-wrapper">
+                <button class="close-btn" id="closeBtn">✕</button>
+                <div class="paper-header">
+                    <h1>Gửi đến có gái xinh đẹp đang đọc bức thư này<span class="paper-heart-icon">💖</span></h1>
+                </div>
+                <div class="paper-content">
+                    <p>Chúc bạn có một ngày 20/10 thật bình yên – nơi có nụ cười, hoa, và cả những lời yêu thương ngọt ngào nhất.</p>
+                    
+                    <p>Chúc bạn luôn là chính mình, luôn đủ mạnh mẽ để bước qua mọi giông bão, và vẫn dịu dàng như những ngày đầu. <span class="flower">🌹</span></p>
+                    
+                    <p>Dù thế giới có ồn ào, mong bạn vẫn giữ được trái tim trong trẻo, niềm tin vẹn nguyên và sự tự tin rằng:</p>
+                    
+                    <span class="highlight">BẠN XỨNG ĐÁNG VỚI NHỮNG ĐIỀU TỐT ĐẸP NHẤT <span class="flower">💖</span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const envelope = document.getElementById('envelope');
+        const envelopeImage = document.getElementById('envelopeImage');
+        const flapOverlay = document.getElementById('flapOverlay');
+        const envelopeSection = document.getElementById('envelopeSection');
+        const paperSection = document.getElementById('paperSection');
+        const closeBtn = document.getElementById('closeBtn');
+
+        // Tải ảnh mặc định (bạn có thể thay đổi URL này)
+        const defaultEnvelopeImage = 'https://images.unsplash.com/photo-1599586120429-48524b89e6a0?w=600&h=400&fit=crop';
+
+        // Đặt ảnh mặc định
+        envelopeImage.style.backgroundImage = `url('${defaultEnvelopeImage}')`;
+
+        // Hàm để tải ảnh từ URL
+        function loadEnvelopeImage(imageUrl) {
+            envelopeImage.style.backgroundImage = `url('${imageUrl}')`;
+        }
+
+
+        // Thêm sự kiện cho phong bì để mở
+        envelope.addEventListener('click', () => {
+            envelope.classList.add('opened');
+            setTimeout(() => {
+                envelopeSection.classList.add('hidden');
+                paperSection.classList.add('visible');
+            }, 400);
+        });
+
+        // Đóng thư
+        closeBtn.addEventListener('click', () => {
+            paperSection.classList.remove('visible');
+            envelopeSection.classList.remove('hidden');
+            envelope.classList.remove('opened');
+        });
+
+        // Đóng khi click ngoài
+        paperSection.addEventListener('click', (e) => {
+            if (e.target === paperSection) {
+                paperSection.classList.remove('visible');
+                envelopeSection.classList.remove('hidden');
+                envelope.classList.remove('opened');
+            }
+        });
+
+      
+    </script>
+</body>
+</html>
